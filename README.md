@@ -488,7 +488,6 @@ GET  /api/v1/loans/all
  Async Notification Processing  
  Loan Reminder System  
 
----
- License
 
-This project was developed for the **Koins Backend Developer Assessment**.
+
+
