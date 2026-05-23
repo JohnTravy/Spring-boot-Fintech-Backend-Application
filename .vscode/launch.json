@@ -1,0 +1,21 @@
+{
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Testy",
+            "request": "launch",
+            "mainClass": "com.travy.Testy",
+            "projectName": "SpringRestAPI"
+        },
+        {
+            "type": "java",
+            "name": "Spring Boot-SpringRestApiApplication<SpringRestAPI>",
+            "request": "launch",
+            "cwd": "${workspaceFolder}",
+            "mainClass": "com.travy.SpringRestAPI.SpringRestApiApplication",
+            "projectName": "SpringRestAPI",
+            "args": "",
+            "envFile": "${workspaceFolder}/.env"
+        }
+    ]
+}

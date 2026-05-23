@@ -1,0 +1,52 @@
+version: '3.8'
+
+services:
+  # --- 1. Database Service ---
+  mysqldb:
+    image: mysql:8.0
+    container_name: koins_mysql
+    environment:
+      MYSQL_DATABASE: koins_db
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3306:3306"
+    # This prevents Spring Boot from starting until MySQL is 100% ready
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - koins_network
+
+  # --- 2. RabbitMQ Service ---
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: koins_rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    networks:
+      - koins_network
+
+  # --- 3. Spring Boot App Service ---
+  app:
+    build: .
+    container_name: koins_backend
+    ports:
+      - "8080:8080"
+    depends_on:
+      mysqldb:
+        condition: service_healthy # Forces the app to wait for the healthcheck above
+      rabbitmq:
+        condition: service_started
+    networks:
+      - koins_network
+    environment:
+      # Updated URL with explicitly matched hostname and robust timeout configuration flags
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysqldb:3306/koins_db?createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true&useSSL=false&autoReconnect=true&failOverReadOnly=false&connectTimeout=30000&socketTimeout=30000
+      - SPRING_RABBITMQ_HOST=rabbitmq
+
+networks:
+  koins_network:
+    driver: bridge
